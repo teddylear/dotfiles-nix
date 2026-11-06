@@ -24,6 +24,10 @@ ansible-final-touches-nvim:
     @echo "==> Running ansible..."
     ANSIBLE_NOCOWS=1 ansible-playbook ansible/local.yml --tags "nvim"
 
+ansible-final-touches-rex:
+    @echo "==> Setting up Rex..."
+    ANSIBLE_NOCOWS=1 ansible-playbook ansible/local.yml --tags "rex"
+
 ansible-final-touches-fish:
     @echo "==> Running ansible..."
     ANSIBLE_NOCOWS=1 ansible-playbook ansible/local.yml --tags "fish"
@@ -64,3 +68,4 @@ stow-pi: stow-pi-settings stow-pi-theme stow-pi-plannotator
 
 personal-stow: stow stow-pi
     stow -R herdr
+    stow -R rex

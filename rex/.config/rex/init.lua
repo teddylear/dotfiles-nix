@@ -1,0 +1,3 @@
+-- Rex configuration: https://www.superlogical.com/rex/docs/customize/config
+-- Keep Rex's default bindings for now; add custom bindings/actions here.
+-- The Fish startup command is an app preference managed by Ansible, not Lua.

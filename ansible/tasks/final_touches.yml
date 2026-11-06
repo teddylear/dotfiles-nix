@@ -49,6 +49,43 @@
     mode: '0644'
   tags:
     - ghostty
+- name: Configure Rex
+  when:
+    - is_personal_machine | bool
+    - ansible_facts.system == 'Darwin'
+  tags:
+    - rex
+  block:
+    - name: Check for the bundled Rex CLI
+      ansible.builtin.stat:
+        path: /Applications/Rex.app/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex
+      register: rex_cli
+
+    - name: Set up the installed Rex app
+      when: rex_cli.stat.exists
+      block:
+        - name: Ensure local bin directory exists
+          ansible.builtin.file:
+            path: "{{ ansible_facts.env.HOME }}/.local/bin"
+            state: directory
+            mode: '0755'
+
+        - name: Expose the bundled Rex CLI outside Rex
+          ansible.builtin.file:
+            src: /Applications/Rex.app/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex
+            dest: "{{ ansible_facts.env.HOME }}/.local/bin/rex"
+            state: link
+
+        # Rex stores this app setting separately from init.lua.
+        # Quit and reopen Rex if it was running when this preference changed.
+        - name: Match Ghostty's Fish startup command
+          community.general.osx_defaults:
+            domain: com.superlogical.rex
+            key: Workspace.terminalStartupCommand
+            type: string
+            value: /run/current-system/sw/bin/fish
+            state: present
+
 - name: Install Pi coding agent via npm
   when: is_personal_machine | bool
   tags:

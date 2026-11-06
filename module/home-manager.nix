@@ -198,6 +198,13 @@ in {
       end
     '';
 
+    # Nix resets PATH during shell startup; preserve Rex's matching CLI first.
+    interactiveShellInit = ''
+      if set -q REX_BIN_DIR
+        fish_add_path --path --prepend --move $REX_BIN_DIR
+      end
+    '';
+
     functions = {
       gb = ''
         set target_branch (git branch | fzf --reverse | tr -d '[:space:]')
