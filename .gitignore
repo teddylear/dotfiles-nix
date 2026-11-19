@@ -2,6 +2,7 @@ nvim/plugins
 
 # pi coding agent: keep auth, OAuth/API keys, conversation history, caches, and local state out of git
 pi/.pi/agent/auth.json
+pi/.pi/agent/mcp-auth.json
 pi/.pi/agent/oauth.json
 pi/.pi/agent/oauth.json.*
 pi/.pi/agent/credentials.json

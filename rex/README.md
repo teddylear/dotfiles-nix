@@ -20,4 +20,32 @@ rex config check
 rex config reload
 ```
 
+## Font
+
+The stowed `init.lua` defines **Apply Dotfiles Font** (`apply_dotfiles_font`):
+**IosevkaTerm Nerd Font at 14 pt**. This matches Ghostty's font family, but
+Ghostty remains at 16 pt. The font must already be installed on the Mac.
+
+Font settings are persistent app preferences, not load-time Lua options.
+Stowing and reloading makes the action available; run it once to apply them:
+
+```sh
+# From this repository's root:
+stow -R rex
+rex config check
+rex config reload
+rex do apply_dotfiles_font
+```
+
+Keep Rex open when running the action. CLI-triggered client actions require
+Remote Control to be enabled in Rex's settings. Alternatively, after reload,
+run **Apply Dotfiles Font** from Rex's command palette without enabling Remote
+Control. If multiple Rex apps are connected, select one with
+`rex -C CLIENT do apply_dotfiles_font` (see `rex client ls`).
+
+Run the action again after changing its font values in `init.lua` and reloading
+the configuration. No app restart is needed. Temporary font zoom is separate:
+if needed, focus a terminal pane and press Cmd+0 to reset it. The action does not
+queue a zoom reset because Rex can report it unavailable in the current context.
+
 Only configuration belongs here, not Rex's session data or full app preferences.
