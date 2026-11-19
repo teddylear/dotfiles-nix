@@ -2,8 +2,10 @@
   "$schema": "https://pi.dev/schemas/settings.schema.json",
   "defaultProvider": "openai-codex",
   "defaultModel": "gpt-6.1-sol",
+  "showHardwareCursor": true,
+  "editorPaddingX": 1,
   "packages": [
     "npm:@plannotator/pi-extension@0.28.49"
   ],
-  "lastChangelogVersion": "1.4.0"
+  "lastChangelogVersion": "1.5.2"
 }
