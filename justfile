@@ -68,7 +68,11 @@ stow-pi-plannotator:
     ln -sfn "{{justfile_directory()}}/pi/.pi/agent/plannotator.json" ~/.pi/agent/plannotator.json
     ln -sfn "{{justfile_directory()}}/pi/.plannotator/config.json" ~/.plannotator/config.json
 
-stow-pi: stow-pi-settings stow-pi-mcp stow-pi-theme stow-pi-plannotator
+stow-pi-skills:
+    mkdir -p ~/.pi/agent/skills
+    ln -sfn "{{justfile_directory()}}/pi/.pi/agent/skills/hunk-review" ~/.pi/agent/skills/hunk-review
+
+stow-pi: stow-pi-settings stow-pi-mcp stow-pi-theme stow-pi-plannotator stow-pi-skills
 
 personal-stow: stow stow-pi
     stow -R hunk
