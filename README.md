@@ -117,6 +117,22 @@ just ansible-final-touches
 ```
 - [Docker-desktop install](https://docs.docker.com/desktop/install/mac-install/)
 
+## Hunk
+
+Home Manager installs the upstream standalone Hunk release, without compiling it.
+The version and SHA-256 checksums for Apple Silicon and Intel Macs are pinned in
+`module/packages/hunk.nix`; Nix rejects downloads that do not match.
+
+Apply with `just personal-laptop` (or your machine's rebuild recipe), then run
+`just personal-stow` to restore the config, or `stow -R hunk` for Hunk alone.
+The Fish abbreviation `hd` expands to `hunk diff`. The restored config uses jj
+and the old midnight palette's current name, `github-dark-dimmed`.
+
+To upgrade, check [the latest release](https://github.com/modem-dev/hunk/releases/latest),
+then update `version` and both hashes in `module/packages/hunk.nix` from that
+release's `SHA256SUMS` and rebuild. Use Nix, not `hunk update`, to upgrade.
+Runtime state is not tracked.
+
 ## Zig
 With installing zig via nix, I got a bunch of weird issues. Instead installing from source:
 - [Download zig](http://ziglang.org/download/)

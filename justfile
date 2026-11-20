@@ -71,5 +71,6 @@ stow-pi-plannotator:
 stow-pi: stow-pi-settings stow-pi-mcp stow-pi-theme stow-pi-plannotator
 
 personal-stow: stow stow-pi
+    stow -R hunk
     stow -R herdr
     stow -R rex

@@ -1,0 +1,8 @@
+theme = "github-dark-dimmed" # formerly midnight
+mode = "auto"               # auto, split, unified
+vcs = "jj"                  # git, jj
+watch = false
+exclude_untracked = false
+line_numbers = true
+wrap_lines = false
+agent_notes = false
