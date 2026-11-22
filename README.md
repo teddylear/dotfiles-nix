@@ -4,6 +4,15 @@
 Fork of [kickstart.nix](https://github.com/ALT-F4-LLC/kickstart.nix) and heavily inspired by
 [ALT-F4's dotfiles](https://github.com/ALT-F4-LLC/dotfiles-nixos)
 
+## Licensing
+
+No blanket license is granted for original additions to this repository.
+The Apache 2.0 license is retained in
+[`LICENSES/kickstart-apache-2.0.txt`](LICENSES/kickstart-apache-2.0.txt) for code
+inherited from kickstart.nix. Third-party code remains subject to its authors'
+licenses or permissions; attribution alone does not grant permission to reuse it.
+Previously published Apache-licensed versions remain available under that license.
+
 Right now only have macos working on current computer, have to figure out more for work, etc
 
 ## First steps
