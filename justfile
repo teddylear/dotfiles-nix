@@ -28,6 +28,10 @@ ansible-final-touches-rex:
     @echo "==> Setting up Rex..."
     ANSIBLE_NOCOWS=1 ansible-playbook ansible/local.yml --tags "rex"
 
+ansible-final-touches-pi-extensions:
+    @echo "==> Installing pinned Pi extensions..."
+    ANSIBLE_NOCOWS=1 ansible-playbook ansible/local.yml --tags "pi-extensions"
+
 ansible-final-touches-fish:
     @echo "==> Running ansible..."
     ANSIBLE_NOCOWS=1 ansible-playbook ansible/local.yml --tags "fish"
@@ -72,7 +76,10 @@ stow-pi-skills:
     mkdir -p ~/.pi/agent/skills
     ln -sfn "{{justfile_directory()}}/pi/.pi/agent/skills/hunk-review" ~/.pi/agent/skills/hunk-review
 
-stow-pi: stow-pi-settings stow-pi-mcp stow-pi-theme stow-pi-plannotator stow-pi-skills
+stow-pi-extensions:
+    ANSIBLE_NOCOWS=1 ansible-playbook "{{justfile_directory()}}/ansible/local.yml" --tags "pi-extensions"
+
+stow-pi: stow-pi-settings stow-pi-mcp stow-pi-theme stow-pi-plannotator stow-pi-skills stow-pi-extensions
 
 personal-stow: stow stow-pi
     stow -R hunk

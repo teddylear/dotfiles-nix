@@ -33,7 +33,7 @@ in {
       pipenv
       fzf
       just
-      nodejs_22
+      nodejs_24
       ansible
       stow
       hyperfine

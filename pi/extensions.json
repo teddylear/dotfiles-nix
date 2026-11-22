@@ -1,0 +1,7 @@
+{
+  "credit": "All credit for these extensions goes to Dillon Mulroy (dmmulroy).",
+  "repository": "https://github.com/dmmulroy/.dotfiles.git",
+  "commit": "312c6554f07771cc6431b7777b0bdaaec8ec54cb",
+  "sourceDirectory": "home/.pi/agent/extensions",
+  "extensions": ["save-md", "mpl", "pi-skill-toggle"]
+}

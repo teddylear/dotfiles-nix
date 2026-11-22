@@ -5,3 +5,4 @@
     is_personal_machine: "{{ ansible_facts.user_id in personal_machine_users }}"
   tasks:
    - import_tasks: tasks/final_touches.yml
+   - import_tasks: tasks/pi_extensions.yml

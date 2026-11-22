@@ -1,0 +1,161 @@
+# All credit for the extensions belongs to Dillon Mulroy (dmmulroy).
+# Download the pinned upstream source; do not vendor it into this repository.
+- name: Install pinned Pi extensions from Dillon Mulroy's dotfiles
+  when: is_personal_machine | bool
+  tags:
+    - pi
+    - pi-extensions
+  vars:
+    pi_extension_manifest: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../pi/extensions.json') | from_json }}"
+    pi_extension_data_home: "{{ ansible_facts.env.XDG_DATA_HOME | default(ansible_facts.env.HOME ~ '/.local/share', true) }}"
+    pi_extension_cache: "{{ pi_extension_data_home }}/pi-extension-sources/dmmulroy"
+    pi_extension_checkout: "{{ pi_extension_cache }}/{{ pi_extension_manifest.commit }}"
+    pi_extension_source: "{{ pi_extension_checkout }}/{{ pi_extension_manifest.sourceDirectory }}"
+    pi_extension_target: "{{ ansible_facts.env.HOME }}/.pi/agent/extensions"
+  block:
+    - name: Validate the pinned source manifest
+      ansible.builtin.assert:
+        that:
+          - pi_extension_manifest.commit is match('^[0-9a-f]{40}$')
+          - pi_extension_manifest.sourceDirectory == 'home/.pi/agent/extensions'
+          - pi_extension_manifest.extensions | length > 0
+          - "'mpl' in pi_extension_manifest.extensions"
+
+    - name: Validate extension names
+      ansible.builtin.assert:
+        that: item is match('^[a-zA-Z0-9_-]+$')
+      loop: "{{ pi_extension_manifest.extensions }}"
+
+    - name: Check the Node runtime
+      ansible.builtin.command:
+        argv: [node, -p, 'process.versions.node.split(".")[0]']
+      register: pi_extension_node_major
+      changed_when: false
+      check_mode: false
+
+    - name: Require Node 24 or newer for mpl
+      ansible.builtin.assert:
+        that: pi_extension_node_major.stdout | int >= 24
+        fail_msg: Apply the Nix configuration to install Node.js 24 or newer first.
+
+    - name: Inspect existing extension paths without following symlinks
+      ansible.builtin.stat:
+        path: "{{ pi_extension_target }}/{{ item }}"
+        follow: false
+      loop: "{{ pi_extension_manifest.extensions }}"
+      register: pi_extension_links
+
+    - name: Refuse to replace real directories or unrelated symlinks
+      ansible.builtin.assert:
+        that:
+          - >-
+            (not item.stat.exists and not (item.stat.islnk | default(false))) or
+            (item.stat.islnk | default(false) and
+             ((item.stat.lnk_target | default('')) ==
+                (playbook_dir | dirname) ~ '/pi/.pi/agent/extensions/' ~ item.item or
+              (item.stat.lnk_target | default('')) is match(
+                '^' ~ (pi_extension_cache | regex_escape) ~ '/[0-9a-f]{40}/' ~
+                pi_extension_manifest.sourceDirectory ~ '/' ~ item.item ~ '$')))
+        fail_msg: "Refusing to replace unrelated extension path: {{ pi_extension_target }}/{{ item.item }}"
+      loop: "{{ pi_extension_links.results }}"
+      loop_control:
+        label: "{{ item.item }}"
+
+    - name: Create the upstream cache directory
+      ansible.builtin.file:
+        path: "{{ pi_extension_checkout }}"
+        state: directory
+        mode: '0755'
+
+    # The Git module has no sparse-checkout option. Keep only this bootstrap in
+    # shell; the marker is written after success so failed attempts can retry.
+    - name: Bootstrap the pinned sparse checkout once
+      ansible.builtin.shell: |
+        set -eu
+        if [ ! -d .git ]; then
+          git init -q
+          git remote add origin {{ pi_extension_manifest.repository | quote }}
+        fi
+        test "$(git remote get-url origin)" = {{ pi_extension_manifest.repository | quote }}
+        git diff --quiet HEAD -- 2>/dev/null || test -z "$(git rev-parse --verify HEAD 2>/dev/null)"
+        git sparse-checkout init --cone
+        git sparse-checkout set -- {% for extension in pi_extension_manifest.extensions %}{{ (pi_extension_manifest.sourceDirectory ~ '/' ~ extension) | quote }} {% endfor %}
+
+        git fetch --depth=1 --filter=blob:none origin {{ pi_extension_manifest.commit | quote }}
+        git checkout -q --detach FETCH_HEAD
+        touch .git/pi-sparse-ready
+      args:
+        chdir: "{{ pi_extension_checkout }}"
+        creates: "{{ pi_extension_checkout }}/.git/pi-sparse-ready"
+      when: not ansible_check_mode
+
+    - name: Verify cached upstream revision
+      ansible.builtin.command:
+        argv: [git, rev-parse, HEAD]
+        chdir: "{{ pi_extension_checkout }}"
+      register: pi_extension_head
+      changed_when: false
+      failed_when: pi_extension_head.stdout != pi_extension_manifest.commit
+      when: not ansible_check_mode
+
+    - name: Verify cached upstream remote
+      ansible.builtin.command:
+        argv: [git, remote, get-url, origin]
+        chdir: "{{ pi_extension_checkout }}"
+      register: pi_extension_remote
+      changed_when: false
+      failed_when: pi_extension_remote.stdout != pi_extension_manifest.repository
+      when: not ansible_check_mode
+
+    - name: Refuse to discard modified upstream files
+      ansible.builtin.command:
+        argv: [git, diff, --exit-code, HEAD, --]
+        chdir: "{{ pi_extension_checkout }}"
+      changed_when: false
+      when: not ansible_check_mode
+
+    - name: Inspect mpl's compiled entry point
+      ansible.builtin.stat:
+        path: "{{ pi_extension_source }}/mpl/node_modules/mpl/dist/browser/index.js"
+      register: pi_extension_mpl_entry
+
+    - name: Remove incomplete mpl dependency before retrying installation
+      ansible.builtin.file:
+        path: "{{ pi_extension_source }}/mpl/node_modules/mpl"
+        state: absent
+      when: not pi_extension_mpl_entry.stat.exists
+
+    - name: Install mpl's production dependencies and run its prepare build
+      community.general.npm:
+        path: "{{ pi_extension_source }}/mpl"
+        production: true
+        ignore_scripts: false
+      environment:
+        npm_config_package_lock: 'false'
+        npm_config_legacy_peer_deps: 'true'
+      when: not ansible_check_mode
+
+    - name: Verify mpl's runtime imports before enabling the extensions
+      ansible.builtin.command:
+        argv:
+          - node
+          - --input-type=module
+          - -e
+          - 'await import("mpl"); await import("mpl/fonts/all"); await import("mpl/colormaps/all"); await import("mpl/colormaps/all.rgba")'
+        chdir: "{{ pi_extension_source }}/mpl"
+      changed_when: false
+      when: not ansible_check_mode
+
+    - name: Create the Pi extensions directory
+      ansible.builtin.file:
+        path: "{{ pi_extension_target }}"
+        state: directory
+        mode: '0755'
+
+    - name: Link the pinned upstream extensions into Pi
+      ansible.builtin.file:
+        src: "{{ pi_extension_source }}/{{ item }}"
+        dest: "{{ pi_extension_target }}/{{ item }}"
+        state: link
+      loop: "{{ pi_extension_manifest.extensions }}"
+      when: not ansible_check_mode

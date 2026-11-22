@@ -4,6 +4,9 @@
   "defaultModel": "gpt-6.1-sol",
   "showHardwareCursor": true,
   "editorPaddingX": 1,
+  "terminal": {
+    "imageWidthCells": 1000
+  },
   "packages": [
     "npm:@plannotator/pi-extension@0.28.49"
   ],
