@@ -357,7 +357,15 @@ in {
         tmux select-window -t "$window_index"
       '';
 
-      fish_prompt = "string join '' -- (set_color 50fa7b) (prompt_pwd --full-length-dirs 2) (set_color bd93f9) (fish_git_prompt) (set_color normal) '\n > '";
+      fish_prompt = ''
+        if set -q VIRTUAL_ENV; and not set -q PIPENV_ACTIVE
+          set_color yellow
+          printf '(venv) '
+          set_color normal
+        end
+
+        printf '%s%s%s%s%s\n > ' (set_color 50fa7b) (prompt_pwd --full-length-dirs 2) (set_color bd93f9) (fish_git_prompt) (set_color normal)
+      '';
 
       fish_user_key_bindings = "fish_vi_key_bindings";
 
