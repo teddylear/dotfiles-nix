@@ -188,6 +188,16 @@ in {
     };
   };
 
+  # Keep Fish's branch/status prompt, but use its short-SHA fallback rather
+  # than searching tags on detached HEAD (common in Jujutsu workspaces).
+  home.file.".config/fish/functions/fish_git_prompt.fish".source =
+    pkgs.runCommand "fish-git-prompt-short-sha.fish" {} ''
+      cp ${pkgs.fish}/share/fish/functions/fish_git_prompt.fish "$out"
+      chmod u+w "$out"
+      substituteInPlace "$out" \
+        --replace-fail 'command git describe --tags --exact-match HEAD' 'false'
+    '';
+
   programs.fish = {
     enable = true;
 
