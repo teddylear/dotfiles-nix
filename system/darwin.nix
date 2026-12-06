@@ -36,12 +36,8 @@ in
     inherit system;
     # modules: allows for reusable code
     modules = [
-      ({
-        lib,
-        pkgs,
-        ...
-      }: {
-        nix.package = lib.mkIf (system == "aarch64-darwin") pkgs.nixVersions.nix_2_36;
+      ({pkgs, ...}: {
+        nix.package = pkgs.nixVersions.nix_2_36;
         system.primaryUser = "${username}";
         ids.gids.nixbld = 30000;
         system.stateVersion = 5;

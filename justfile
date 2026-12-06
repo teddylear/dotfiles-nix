@@ -10,9 +10,6 @@ update-nix:
 personal-laptop:
 	sudo darwin-rebuild switch --flake ".#personal-laptop"
 
-personal-laptop-old:
-	sudo darwin-rebuild switch --flake ".#personal-laptop-old"
-
 business-laptop:
 	sudo darwin-rebuild switch --flake ".#business-laptop"
 
