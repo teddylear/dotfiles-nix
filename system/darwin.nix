@@ -1,6 +1,5 @@
 {
   inputs,
-  nixpkgs,
   overlays,
   nixpkgs-unstable,
 }: {
@@ -12,7 +11,6 @@
 }: let
   system-config = import ../module/configuration.nix;
   home-manager-config = import ../module/home-manager.nix;
-  pkgs = import nixpkgs {inherit system;};
   unstablePkgs = import nixpkgs-unstable {inherit system;};
   personalMachine = machineName == "personal-laptop";
   commonCasks = [
@@ -38,7 +36,12 @@ in
     inherit system;
     # modules: allows for reusable code
     modules = [
-      {
+      ({
+        lib,
+        pkgs,
+        ...
+      }: {
+        nix.package = lib.mkIf (system == "aarch64-darwin") pkgs.nixVersions.nix_2_36;
         system.primaryUser = "${username}";
         ids.gids.nixbld = 30000;
         system.stateVersion = 5;
@@ -59,7 +62,7 @@ in
             "ty"
           ];
         };
-      }
+      })
       system-config
 
       inputs.home-manager.darwinModules.home-manager
